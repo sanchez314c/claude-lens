@@ -1,0 +1,36 @@
+{
+  "name": "claude-lens",
+  "version": "1.0.0",
+  "description": "MCP server giving Claude Code searchable memory across all past sessions via FTS5 full-text search",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "claude-lens": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "reindex": "node scripts/reindex.js"
+  },
+  "keywords": [
+    "claude-code",
+    "mcp",
+    "memory",
+    "search",
+    "fts5",
+    "sqlite"
+  ],
+  "author": "Jason Paul Michaels <jason@jasonpaulmichaels.co>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jasonpaulmichaels/claude-lens"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "better-sqlite3": "^11.0.0"
+  }
+}

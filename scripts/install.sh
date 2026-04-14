@@ -3,7 +3,6 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DB_DIR="$HOME/.claude-lens"
-SETTINGS="$HOME/.claude/settings.json"
 
 echo "[claude-lens] Installing..."
 
@@ -12,26 +11,24 @@ mkdir -p "$DB_DIR"
 
 # Install dependencies
 cd "$REPO_DIR"
-npm install --production
+npm install --omit=dev
 
-# Register as MCP server in Claude Code settings.json
-if [ -f "$SETTINGS" ]; then
-  node -e "
-    const fs = require('fs');
-    const settings = JSON.parse(fs.readFileSync('$SETTINGS', 'utf8'));
-    if (!settings.mcpServers) settings.mcpServers = {};
-    settings.mcpServers['claude-lens'] = {
-      command: 'node',
-      args: ['$REPO_DIR/src/index.js']
-    };
-    fs.writeFileSync('$SETTINGS', JSON.stringify(settings, null, 2) + '\n');
-    console.log('[claude-lens] Registered in ' + '$SETTINGS');
-  "
+# Register MCP server via Claude Code CLI
+if command -v claude &> /dev/null; then
+  # Remove existing registration if present (idempotent)
+  claude mcp remove claude-lens 2>/dev/null || true
+
+  # Register at user scope so it's available in all projects
+  claude mcp add -s user claude-lens -- node "$REPO_DIR/src/index.js"
+
+  echo "[claude-lens] Registered with Claude Code"
 else
-  echo "[claude-lens] WARNING: $SETTINGS not found."
-  echo "[claude-lens] Add manually to settings.json:"
-  echo "  \"mcpServers\": { \"claude-lens\": { \"command\": \"node\", \"args\": [\"$REPO_DIR/src/index.js\"] } }"
+  echo "[claude-lens] ERROR: 'claude' CLI not found in PATH."
+  echo "[claude-lens] Install Claude Code first, then run this script again."
+  echo "[claude-lens] Or register manually:"
+  echo "  claude mcp add -s user claude-lens -- node $REPO_DIR/src/index.js"
+  exit 1
 fi
 
 echo "[claude-lens] Done. Restart Claude Code to activate."
-echo "[claude-lens] First startup will index all sessions (may take 1-3 minutes)."
+echo "[claude-lens] First startup will index all sessions (~40s for 10K sessions)."

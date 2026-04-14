@@ -14,7 +14,7 @@ mkdir -p "$DB_DIR"
 
 # Sync source to mods install location, excluding dev artifacts
 mkdir -p "$(dirname "$INSTALL_DIR")"
-rsync -a --delete \
+rsync -a --delete --delete-excluded \
   --exclude='node_modules' \
   --exclude='.git' \
   --exclude='test' \

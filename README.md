@@ -35,10 +35,16 @@ bash scripts/install.sh
 Or manually:
 
 ```bash
-npm install
-# Add to ~/.claude/settings.json:
-# "mcpServers": { "claude-lens": { "command": "node", "args": ["/path/to/claude-lens/src/index.js"] } }
+# Sync repo to runtime install location
+rsync -a --exclude=node_modules --exclude=.git --exclude=test \
+  ./ ~/.claude/mods/claude-lens/
+cd ~/.claude/mods/claude-lens && npm install --omit=dev
+
+# Register MCP server (user scope so it's available everywhere)
+claude mcp add -s user claude-lens -- node ~/.claude/mods/claude-lens/src/index.js
 ```
+
+`install.sh` does this for you. Source repo stays separate from runtime install — edit source, re-run `install.sh` to deploy.
 
 Restart Claude Code after installing. First startup indexes all sessions (takes a few minutes). Subsequent startups are incremental (<5 seconds).
 

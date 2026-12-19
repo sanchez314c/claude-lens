@@ -7,3 +7,8 @@ coverage/
 dist/
 archive/
 *.backup.*
+.env
+.env.*
+!.env.example
+.venv/
+venv/
